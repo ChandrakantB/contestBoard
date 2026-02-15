@@ -1,69 +1,67 @@
 import React, { useState } from "react";
 
-export default function Header() {
+export default function Header({ activeTab, setActiveTab }) {
   const [menuOpen, setMenuOpen] = useState(false);
 
+  const navItems = [
+    { label: "Home", value: "home" },
+    { label: "Upcoming", value: "upcoming" },
+    { label: "Past", value: "past" },
+  ];
+
   return (
-    <header className="bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 shadow-lg sticky top-0 z-50">
-      <nav className="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between">
+    <header className="bg-white border-b border-gray-200 sticky top-0 z-50">
+      <nav className="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
         
-        {/* Brand */}
-        <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white drop-shadow-md cursor-pointer">
-          Contest<span className="text-yellow-300">Board</span>
+        <h1
+          onClick={() => setActiveTab("home")}
+          className="text-2xl font-semibold text-gray-900 cursor-pointer"
+        >
+          ContestBoard
         </h1>
 
-        {/* Desktop Menu */}
-        <div className="hidden sm:flex items-center gap-6">
-          <NavItem label="Home" />
-          <NavItem label="Upcoming" />
-          <NavItem label="Past Contests" />
-          <NavItem label="Platforms" />
+        {/* Desktop */}
+        <div className="hidden sm:flex gap-6">
+          {navItems.map((item) => (
+            <button
+              key={item.value}
+              onClick={() => setActiveTab(item.value)}
+              className={`text-sm font-medium transition ${
+                activeTab === item.value
+                  ? "text-black border-b-2 border-black pb-1"
+                  : "text-gray-500 hover:text-black"
+              }`}
+            >
+              {item.label}
+            </button>
+          ))}
         </div>
 
-        {/* Mobile Menu Button */}
+        {/* Mobile */}
         <button
           onClick={() => setMenuOpen(!menuOpen)}
-          className="sm:hidden text-white focus:outline-none focus:ring-2 focus:ring-yellow-300 rounded-md"
+          className="sm:hidden text-gray-800"
         >
-          {menuOpen ? (
-            <svg className="w-7 h-7" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-            </svg>
-          ) : (
-            <svg className="w-7 h-7" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />
-            </svg>
-          )}
+          ☰
         </button>
       </nav>
 
-      {/* Mobile Menu */}
       {menuOpen && (
-        <div className="sm:hidden bg-white shadow-md rounded-b-lg px-4 py-3 space-y-2 animate-fade-in">
-          <MobileItem label="Home" />
-          <MobileItem label="Upcoming" />
-          <MobileItem label="Past Contests" />
-          <MobileItem label="Platforms" />
+        <div className="sm:hidden border-t border-gray-200 bg-white px-4 py-3 space-y-2">
+          {navItems.map((item) => (
+            <button
+              key={item.value}
+              onClick={() => {
+                setActiveTab(item.value);
+                setMenuOpen(false);
+              }}
+              className="block w-full text-left text-gray-700"
+            >
+              {item.label}
+            </button>
+          ))}
         </div>
       )}
     </header>
-  );
-}
-
-/* Desktop Menu Item */
-function NavItem({ label }) {
-  return (
-    <button className="text-white font-medium text-lg hover:text-yellow-300 transition-colors duration-200">
-      {label}
-    </button>
-  );
-}
-
-/* Mobile Menu Item */
-function MobileItem({ label }) {
-  return (
-    <button className="w-full text-left text-gray-800 font-medium py-2 px-2 rounded hover:bg-gray-100 transition">
-      {label}
-    </button>
   );
 }
