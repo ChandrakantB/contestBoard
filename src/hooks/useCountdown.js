@@ -1,30 +1,45 @@
 import { useEffect, useState } from "react";
 
-export function useCountdown(targetDate) {
-  const calculate = () => {
-    const diff = new Date(targetDate).getTime() - Date.now();
+function computeStatus(startTime, endTime) {
+  const now = Date.now();
+  const start = new Date(startTime).getTime();
+  const end = endTime ? new Date(endTime).getTime() : null;
 
-    if (diff <= 0) {
-      return { expired: true, hours: 0, minutes: 0, seconds: 0 };
-    }
-
+  if (now < start) {
+    const diff = start - now;
     return {
-      expired: false,
-      hours: Math.floor(diff / 1000 / 3600),
-      minutes: Math.floor((diff % (3600 * 1000)) / 60000),
+      status: "upcoming",
+      hours: Math.floor(diff / 3600000),
+      minutes: Math.floor((diff % 3600000) / 60000),
       seconds: Math.floor((diff % 60000) / 1000),
     };
-  };
+  }
 
-  const [timeLeft, setTimeLeft] = useState(calculate());
+  if (end && now < end) {
+    const diff = end - now;
+    return {
+      status: "live",
+      hours: Math.floor(diff / 3600000),
+      minutes: Math.floor((diff % 3600000) / 60000),
+      seconds: Math.floor((diff % 60000) / 1000),
+    };
+  }
+
+  return { status: "ended", hours: 0, minutes: 0, seconds: 0 };
+}
+
+// Tracks whether a contest is upcoming, currently running, or finished —
+// and counts down to whichever boundary is next (start, then end).
+export function useCountdown(startTime, endTime) {
+  const [state, setState] = useState(() => computeStatus(startTime, endTime));
 
   useEffect(() => {
+    setState(computeStatus(startTime, endTime));
     const interval = setInterval(() => {
-      setTimeLeft(calculate());
+      setState(computeStatus(startTime, endTime));
     }, 1000);
-
     return () => clearInterval(interval);
-  }, [targetDate]);
+  }, [startTime, endTime]);
 
-  return timeLeft;
+  return state;
 }
